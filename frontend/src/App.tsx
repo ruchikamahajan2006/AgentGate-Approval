@@ -1,7 +1,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://agentgate-backend-4hbc.onrender.com";
 
 type Status = "pending" | "approved" | "denied";
 

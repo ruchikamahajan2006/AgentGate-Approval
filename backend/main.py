@@ -28,8 +28,16 @@ from approval_service import (
 )
 
 
+# =====================================================
+# DATABASE INITIALIZATION
+# =====================================================
+
 Base.metadata.create_all(bind=engine)
 
+
+# =====================================================
+# AUTOMATIC TIMEOUT WORKER
+# =====================================================
 
 async def timeout_worker():
     while True:
@@ -47,6 +55,10 @@ async def timeout_worker():
         await asyncio.sleep(5)
 
 
+# =====================================================
+# APPLICATION LIFESPAN
+# =====================================================
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     task = asyncio.create_task(timeout_worker())
@@ -62,6 +74,10 @@ async def lifespan(app: FastAPI):
         pass
 
 
+# =====================================================
+# FASTAPI APPLICATION
+# =====================================================
+
 app = FastAPI(
     title="AgentGate Approval API",
     description=(
@@ -73,19 +89,29 @@ app = FastAPI(
 )
 
 
+# =====================================================
+# CORS CONFIGURATION
+# =====================================================
+
+ALLOWED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+
+    "https://agent-gate-approval-bmf7bt4pp-ruchikam-s-projects1.vercel.app",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
-# HEALTH
+# =====================================================
+# HEALTH CHECK
+# =====================================================
 
 @app.get("/", tags=["Health"])
 def health_check():
@@ -100,11 +126,13 @@ def health_check():
 def health():
     return {
         "status": "healthy",
-        "service": "AgentGate"
+        "service": "AgentGate",
     }
 
 
+# =====================================================
 # CREATE APPROVAL
+# =====================================================
 
 @app.post(
     "/approvals",
@@ -114,7 +142,7 @@ def health():
 )
 def create_approval_request(
     payload: ApprovalCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     try:
         new_request = create_request(payload, db)
@@ -129,7 +157,9 @@ def create_approval_request(
         )
 
 
+# =====================================================
 # LIST APPROVALS
+# =====================================================
 
 @app.get(
     "/approvals",
@@ -138,15 +168,17 @@ def create_approval_request(
 )
 def list_approvals(
     status_filter: Optional[str] = None,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     return get_all_requests(
         db,
-        status_filter=status_filter
+        status_filter=status_filter,
     )
 
 
+# =====================================================
 # ACTIVITY TIMELINE
+# =====================================================
 
 @app.get(
     "/activity",
@@ -164,7 +196,9 @@ def list_activity(db: Session = Depends(get_db)):
         )
 
 
+# =====================================================
 # APPROVAL DETAILS
+# =====================================================
 
 @app.get(
     "/approvals/{request_id}",
@@ -173,7 +207,7 @@ def list_activity(db: Session = Depends(get_db)):
 )
 def get_approval_details(
     request_id: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
 ):
     details = get_request_details(request_id, db)
 
@@ -186,7 +220,9 @@ def get_approval_details(
     return details
 
 
+# =====================================================
 # APPROVE / DENY
+# =====================================================
 
 @app.post(
     "/approvals/{request_id}/decision",
@@ -207,13 +243,13 @@ def submit_decision(
     result, err_msg = decide_request(
         request_id,
         payload,
-        db
+        db,
     )
 
     if err_msg:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=err_msg
+            detail=err_msg,
         )
 
     return result

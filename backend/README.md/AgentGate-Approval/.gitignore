@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+.env.*
+
+# SQLite local database
+*.db
+*.sqlite
+*.sqlite3
+
+# React / Node
+node_modules/
+dist/
+build/
+
+# Environment files
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*.log

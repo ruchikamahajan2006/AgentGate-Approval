@@ -1,30 +1,30 @@
-# AgentGate – Approval Management System
+# AgentGate – Human-in-the-Loop Approval Management System
 
 ## 1. Project Overview
 
-AgentGate is a Human-in-the-Loop Approval Management System designed to ensure that AI agents cannot perform sensitive or high-risk actions without human authorization.
+AgentGate is a Human-in-the-Loop (HITL) Approval Management System designed to ensure that AI agents cannot execute sensitive or high-risk actions without human authorization.
 
-The system allows users to create approval requests, review supporting evidence, approve or deny requests, and track all activities through an interactive dashboard.
+The system provides a centralized dashboard where users can create approval requests, review supporting evidence, approve or deny requests, and monitor activities.
 
-It also includes an automatic timeout mechanism that denies pending requests when their deadlines expire.
+It also includes automatic timeout handling to deny pending requests when their deadlines expire.
 
 ## 2. Problem Statement
 
-AI agents can perform automated tasks, but certain actions require human supervision and authorization.
+AI agents can automate tasks, but certain operations require human supervision and authorization.
 
-Without an approval mechanism, sensitive actions could be executed without proper verification.
+Without proper approval mechanisms, sensitive actions may be executed without verification.
 
-AgentGate addresses this problem by providing a centralized approval management system with evidence tracking, reviewer decisions, automatic timeout handling, and activity monitoring.
+AgentGate addresses this challenge by providing a structured approval workflow with evidence tracking, reviewer decisions, automatic timeout handling, and activity monitoring.
 
-## 3. Objectives
+## 3. Project Objectives
 
-- Implement a human-in-the-loop approval workflow.
+- Implement a Human-in-the-Loop approval workflow.
 - Allow AI agents to submit approval requests.
 - Provide evidence packs for informed decisions.
-- Allow reviewers to approve or deny requests.
+- Allow authorized reviewers to approve or deny requests.
 - Automatically deny expired pending requests.
 - Maintain an activity timeline for auditing.
-- Provide a user-friendly dashboard.
+- Provide a user-friendly approval dashboard.
 
 ## 4. Technologies Used
 
@@ -32,7 +32,7 @@ AgentGate addresses this problem by providing a centralized approval management 
 - Python
 - FastAPI
 - SQLAlchemy
-- SQLite
+- PostgreSQL
 
 ### Frontend
 - React
@@ -40,13 +40,18 @@ AgentGate addresses this problem by providing a centralized approval management 
 - Vite
 - CSS
 
+### Database and Deployment
+- Supabase PostgreSQL
+- Render (Backend Hosting)
+- Vercel (Frontend Hosting)
+
 ### API Documentation
 - Swagger UI
 
 ## 5. Main Features
 
 ### Approval Management
-- Create new approval requests.
+- Create approval requests.
 - View all approval requests.
 - Filter requests by status.
 - View individual request details.
@@ -63,7 +68,7 @@ AgentGate addresses this problem by providing a centralized approval management 
 - Every request has an expiry deadline.
 - Expired pending requests are automatically denied when the backend performs an expiration check.
 - The system records the reviewer as SYSTEM.
-- The automatic denial is stored in the approval results.
+- Automatic decisions are stored in approval results.
 - Evidence packs remain available.
 
 ### Activity Timeline
@@ -77,26 +82,31 @@ AgentGate addresses this problem by providing a centralized approval management 
 
 The application consists of three main layers:
 
-1. React + TypeScript frontend
-2. FastAPI backend
-3. SQLite database
+1. **Frontend:** React and TypeScript dashboard.
+2. **Backend:** FastAPI REST API.
+3. **Database:** PostgreSQL hosted through Supabase.
 
 The frontend communicates with the backend through REST APIs.
 
-The backend processes requests, manages approval decisions, handles expiration checks, and stores information in the SQLite database.
+The backend processes approval requests, manages reviewer decisions, performs expiration checks, and stores information in the database.
 
 ## 7. API Endpoints
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | /health | Check backend health |
-| POST | /approvals | Create approval request |
-| GET | /approvals | List approval requests |
-| GET | /approvals/{request_id} | Get request details |
+| GET | `/health` | Backend health check |
+| POST | `/approvals` | Create approval request |
+| GET | `/approvals` | List approval requests |
+| GET | `/approvals/{request_id}` | Get approval details |
+| GET | `/activity` | Retrieve activity events |
 
-Additional endpoints handle approval decisions, evidence packs, and activity events.
+Additional endpoints support approval decisions, evidence management, and workflow operations.
 
-For the complete endpoint list, visit Swagger UI.
+### API Documentation
+
+Swagger UI:
+
+`https://agentgate-backend.onrender.com/docs`
 
 ## 8. Project Structure
 
@@ -108,7 +118,8 @@ AgentGate-Approval/
 │   ├── models.py
 │   ├── schemas.py
 │   ├── approval_service.py
-│   └── database.py
+│   ├── database.py
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── src/
@@ -124,13 +135,18 @@ AgentGate-Approval/
 
 ### Prerequisites
 
-- Python installed
-- Node.js and npm installed
+- Python 3.10+
+- Node.js and npm
 - Visual Studio Code
+- PostgreSQL database
 
 ### Backend Setup
 
-Open a terminal inside the backend folder.
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
 
 Install dependencies:
 
@@ -138,7 +154,9 @@ Install dependencies:
 pip install -r requirements.txt
 ```
 
-Start the backend server:
+Configure the database connection using the `DATABASE_URL` environment variable.
+
+Start the backend:
 
 ```bash
 python -m uvicorn main:app --host 127.0.0.1 --port 8000
@@ -146,15 +164,19 @@ python -m uvicorn main:app --host 127.0.0.1 --port 8000
 
 Backend URL:
 
-http://127.0.0.1:8000
+`http://127.0.0.1:8000`
 
 Swagger documentation:
 
-http://127.0.0.1:8000/docs
+`http://127.0.0.1:8000/docs`
 
 ### Frontend Setup
 
-Open another terminal inside the frontend folder.
+Open another terminal and navigate to the frontend directory:
+
+```bash
+cd frontend
+```
 
 Install dependencies:
 
@@ -162,7 +184,7 @@ Install dependencies:
 npm install
 ```
 
-Start the frontend:
+Start the development server:
 
 ```bash
 npm run dev
@@ -170,21 +192,42 @@ npm run dev
 
 Frontend URL:
 
-http://localhost:5173
+`http://localhost:5173`
 
-## 10. Approval Workflow
+Use the actual port displayed by Vite if it selects a different port.
+
+## 10. Deployment
+
+### Backend – Render
+
+The FastAPI backend is deployed using Render.
+
+- Hosting: Render
+- Framework: FastAPI
+- Server: Uvicorn
+- Database: Supabase PostgreSQL
+
+### Frontend – Vercel
+
+The React and TypeScript frontend is deployed using Vercel.
+
+The frontend communicates with the deployed backend through its API URL.
+
+CORS is configured to allow requests from the local development environment and deployed frontend.
+
+## 11. Approval Workflow
 
 1. An AI agent or user submits an approval request.
-2. The backend stores the request.
+2. The backend receives and stores the request.
 3. An evidence pack is associated with the request.
 4. The reviewer examines the request and supporting evidence.
 5. The reviewer approves or denies the request.
 6. If the deadline expires while the request is pending, the system automatically denies it.
 7. All workflow events are recorded in the activity timeline.
 
-## 11. Testing
+## 12. Testing
 
-The following functionalities have been tested:
+The project includes testing of the following functionalities:
 
 - Backend health check.
 - Approval request creation.
@@ -193,16 +236,24 @@ The following functionalities have been tested:
 - Approve and deny operations.
 - Evidence pack creation and retrieval.
 - Activity timeline.
-- Automatic timeout and denial.
+- Automatic timeout handling.
 - Frontend and backend integration.
 
-## 12. Conclusion
+## 13. Future Enhancements
+
+- Slack notifications for approval requests.
+- Role-based reviewer access.
+- Advanced audit logs.
+- Improved evidence visualization.
+- Integration with additional AI agent frameworks.
+
+## 14. Conclusion
 
 AgentGate provides a structured Human-in-the-Loop approval mechanism for AI-driven workflows.
 
-It improves control, accountability, and transparency by ensuring that sensitive actions require authorization and that expired requests are automatically denied.
+It improves control, accountability, and transparency by ensuring that sensitive actions require human authorization and expired requests are automatically denied.
 
-The project demonstrates how AI automation can be combined with human supervision to create a safer and more accountable system.
+The project demonstrates how AI automation can be combined with human supervision to build safer and more accountable AI systems.
 
 ---
 
@@ -214,4 +265,8 @@ The project demonstrates how AI automation can be combined with human supervisio
 
 **Frontend:** React, TypeScript
 
-**Database:** SQLite
+**Database:** PostgreSQL (Supabase)
+
+**Backend Hosting:** Render
+
+**Frontend Hosting:** Vercel

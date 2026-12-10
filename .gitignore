@@ -6,18 +6,17 @@ venv/
 .env
 .env.*
 
-# SQLite local database
+# Database
 *.db
 *.sqlite
 *.sqlite3
 
-# React / Node
+# React
 node_modules/
 dist/
 build/
 
-# Environment files
-.DS_Store
+# Editor
 .vscode/
 .idea/
 

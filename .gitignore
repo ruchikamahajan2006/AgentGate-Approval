@@ -1,24 +1,33 @@
-# Python
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
 __pycache__/
 *.py[cod]
-venv/
-.venv/
-.env
-.env.*
 
-# Database
+# Node dependencies
+node_modules/
+
+# Build files
+dist/
+build/
+
+# SQLite databases
 *.db
 *.sqlite
 *.sqlite3
 
-# React
-node_modules/
-dist/
-build/
-
-# Editor
+# IDE settings
 .vscode/
 .idea/
 
-# Logs
-*.log
+# Environment variables
+.env
+.env.*
+
+# OS files
+.DS_Store
+Thumbs.db
